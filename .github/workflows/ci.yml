@@ -1,15 +1,15 @@
 name: CI
 
+# CI mínimo (28-nov-2026): una sola puerta, el PR. Lo que entra a la rama principal ya pasó por aquí y se
+# despliega a producción; repetir el CI después del merge no lo lee nadie y solo gasta minutos.
 on:
-  push:
-    branches: [main, master]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   # Un push nuevo a un PR cancela la corrida anterior (ahorra minutos de Actions).
-  # En push a la rama default NO se cancela: cada merge conserva su CI.
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   verify:
